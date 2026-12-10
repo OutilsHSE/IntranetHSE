@@ -52,7 +52,7 @@ const SEED = {"mensuel": [], "incidents": [], "remontees": [], "objectifs": [], 
  *  Une seule règle : ce qui est saisi ici part dans le classeur, et l'intranet
  *  l'affiche. Aucune saisie ailleurs.
  * ========================================================================= */
-const APP_VERSION = 'V3.15';   // 19/10/2026 — brique « VMS & QHP » : VMS par personne (objectif annuel, dates, classement) + classement des animateurs QHP ; V3.3.4 14/10 : Reporting autonome
+const APP_VERSION = 'V3.23';   // 10/12/2026 — une fenêtre de saisie ne se ferme plus d'un clic à côté (même règle que l'intranet). Avant (V3.15, 19/10/2026) : brique « VMS & QHP » : VMS par personne (objectif annuel, dates, classement) + classement des animateurs QHP ; V3.3.4 14/10 : Reporting autonome
 /* V3.12 : les listes synchronisées avec le serveur (rep-sync), en un seul endroit */
 const LISTES_SYNC=['mensuel','incidents','remontees','se','objectifs','chantiers','vmsPersonnes','vmsVisites'];
 const LS = 'rhse_v1', LS_CONF = 'rhse_conf_v1';
@@ -1548,7 +1548,14 @@ function supprimerFiche(){
 }
 function closeModal(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'));if(aRafraichir)setTimeout(()=>{if(aRafraichir)rafraichirApresSynchro()},50);
   if(typeFiche==='incident'){zoneChoisie=filtreZoneEcran;const v=document.getElementById('v-acc');if(v&&v.classList.contains('active'))renderAcc()}}
-document.addEventListener('mousedown',e=>{document.querySelectorAll('.modal.open').forEach(m=>{if(e.target===m)closeModal()})});
+/* V3.23 — UNE FENÊTRE DE SAISIE NE SE FERME PLUS D'UN CLIC À CÔTÉ.
+   Avant : tout clic sur le fond gris fermait la fenêtre ouverte ; un clic raté pendant la rédaction d'un RETEX
+   (ou d'une déclaration, d'une fiche…) faisait perdre toute la saisie. Désormais une fenêtre qui contient des
+   champs (texte, liste, date, case, photo) ne se ferme que par ses boutons : Annuler, Fermer, Enregistrer.
+   Les fenêtres de simple consultation (photo agrandie, menu de liens…) se ferment toujours d'un clic à côté.
+   La règle regarde le contenu de la fenêtre au moment du clic : toute fenêtre future la suit sans rien déclarer. */
+function modaleDeSaisie(m){return !!(m&&m.querySelector('textarea,select,input:not([type=hidden])'))}
+document.addEventListener('mousedown',e=>{document.querySelectorAll('.modal.open').forEach(m=>{if(e.target===m&&!modaleDeSaisie(m))closeModal()})});
 
 /* ==================== ÉCRAN — VMS & QHP (V3.12, 19/10/2026) ====================
    Demande de Justin : « un suivi des VMS par personne avec un petit classement pour les QHP ».
